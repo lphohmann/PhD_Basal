@@ -1,0 +1,44 @@
+# Research data
+/data/
+
+# Generated output
+/output/
+
+# Credentials
+/token.txt
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+**/.DS_Store
+.AppleDouble
+._*
+
+# R and RStudio
+.Rhistory
+**/.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+*.bak
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
