@@ -30,7 +30,9 @@ dir.create(data.path)
 # input paths
 infile.1 <- "./data/SCANB/3_WGS/processed/drivermutations_ERpHER2nBasal.RData"
 # output paths
-plot.file <- paste0(output.path,cohort,"_waterfall_ERpHER2nBasal.pdf")
+#plot.file <- paste0(output.path,cohort,"_waterfall_ERpHER2nBasal.pdf")
+plot.file <- paste0("~/Desktop/basal_wf.pdf")
+
 #txt.file <- paste0(output.path,cohort,"_i.txt")
 #-------------------
 # storing objects
@@ -47,28 +49,62 @@ driv.df <- loadRData(infile.1)
 #######################################################################
 # plot waterfall
 #######################################################################
+
 names(driv.df) <- c("sample", "gene", "mutation")
 
-#myHierarchy<- data.table("mutation"=unique(driv.df$mutation), 
-#                         color=brewer.pal(length(unique(driv.df$mutation)), "Set1"))
-myHierarchy <- data.table(
-  mutation = c("indel_frameshift", "point_nonsense", "point_missense", "indel_ess_splice",
-               "point_ess_splice", 
-               "indel_inframe", "CN_amplification", "rearr_deletion", "rearr_translocation", 
-               "rearr_inversion", "rearr_tandem-duplication", "point_silent"),
-  color = c("#E41A1C", "#FF7F00",  "#33A02C",  "#40E0D0", "#1F78B4",  "#ADD8E6",  "#6A3D9A",  
-            "#F781BF",  "#89a832",  "#A65628",  "#FFFF00",  "#A6A6A6"))
+# map detailed classes to shared classes
+mutation_map <- c(
+  "indel_frameshift"          = "frameshift_indel",
+  "point_nonsense"            = "nonsense",
+  "point_missense"            = "missense",
+  "indel_ess_splice"          = "splice_site",
+  "point_ess_splice"          = "splice_site",
+  "indel_inframe"             = "inframe_indel",
+  "CN_amplification"          = "amplification",
+  "rearr_deletion"            = "rearrangement",
+  "rearr_translocation"       = "rearrangement",
+  "rearr_inversion"           = "rearrangement",
+  "rearr_tandem-duplication"  = "rearrangement",
+  "point_silent"              = "silent"
+)
 
+# keep original annotation if you want to inspect it later
+driv.df$mutation_original <- driv.df$mutation
+
+# recode to shared classes
+driv.df$mutation <- unname(mutation_map[driv.df$mutation])
+
+myHierarchy <- data.table(
+  mutation = c(
+    "amplification",
+    "frameshift_indel",
+    "nonsense",
+    "splice_site",
+    "inframe_indel",
+    "missense",
+    "rearrangement"
+  ),
+  color = c(
+    "#8dd3c7",
+    "#80b1d3",
+    "#bebada",
+    "#b3de69",
+    "#fccde5",
+    "#ffffb3",
+    "#feb24c"
+  )
+)
 
 plot <- GenVisR::Waterfall(driv.df,
                            mutationHierarchy = myHierarchy,
                            plotA = NULL,
                            recurrence = 0,
-                           geneMax = 10,
-                           gridOverlay = FALSE,
-                           sampleNames = TRUE,
+                           geneMax = 3,
+                           gridOverlay = TRUE,
+                           sampleNames = FALSE,
                            drop = TRUE)
 #drawPlot(plot)
+
 
 # append to list
 plot.list <- append(plot.list,list(plot))
